@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Scholar Search Engine</title>
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --secondary-color: #34a853;
+            --accent-color: #ea4335;
+            --warning-color: #fbbc04;
+            --background: #f8f9fa;
+            --surface: #ffffff;
+            --text-primary: #202124;
+            --text-secondary: #5f6368;
+            --border-color: #dadce0;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* Search Section */
+        .search-section {
+            padding: 40px 0;
+            background: var(--surface);
+            margin-bottom: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .search-form {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .search-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .search-header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .search-header p {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .search-input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 24px;
+            font-size: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 50px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: var(--surface);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .search-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1557b0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--background);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Search Info */
+        .search-info {
+            background: #e3f2fd;
+            border-left: 4px solid var(--primary-color);
+            padding: 16px 20px;
+            margin: 20px 0;
+            border-radius: var(--radius);
+        }
+
+        .search-info h3 {
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .search-info p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .current-query {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Error */
+        .error-message {
+            background: #ffebee;
+            border-left: 4px solid var(--accent-color);
+            color: #c62828;
+            padding: 16px 20px;
+            margin: 20px 0;
+            border-radius: var(--radius);
+            display: none;
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+            margin-bottom: 40px;
+        }
+
+        .results-header {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .results-count {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .results-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-export {
+            background: var(--secondary-color);
+            color: white;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+
+        .btn-export:hover {
+            background: #2d8f3f;
+        }
+
+        /* Article Cards */
+        .articles-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .article-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .article-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .article-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .article-title a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .article-title a:hover {
+            color: var(--primary-color);
+        }
+
+        .article-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .article-authors {
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .article-venue {
+            font-style: italic;
+        }
+
+        .article-year {
+            background: var(--primary-color);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .citation-badge {
+            background: var(--warning-color);
+            color: var(--text-primary);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .article-abstract {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        .article-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-download {
+            background: var(--secondary-color);
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            border-radius: var(--radius);
+        }
+
+        .btn-download:hover {
+            background: #2d8f3f;
+            transform: translateY(-1px);
+        }
+
+        .btn-view {
+            background: var(--primary-color);
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            border-radius: var(--radius);
+        }
+
+        .btn-view:hover {
+            background: #1557b0;
+            transform: translateY(-1px);
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .no-results-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .no-results h3 {
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--surface);
+            padding: 30px 0;
+            text-align: center;
+            color: var(--text-secondary);
+            margin-top: 60px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .search-header h1 {
+                font-size: 24px;
+            }
+
+            .search-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 200px;
+                justify-content: center;
+            }
+
+            .results-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .article-meta {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .article-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .search-section {
+                margin: 0 -15px 20px;
+                border-radius: 0;
+            }
+
+            .article-card {
+                margin: 0 -15px;
+                border-radius: 0;
+                border-left: none;
+                border-top: 4px solid var(--primary-color);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div>
+                    <div class="logo">🎓 Scholar Search</div>
+                    <div class="subtitle">Pesquisa Acadêmica Avançada</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="search-section">
+            <div class="search-form">
+                <div class="search-header">
+                    <h1>Busque Artigos Acadêmicos</h1>
+                    <p>Digite sua consulta para buscar no Google Scholar</p>
+                </div>
+
+                <form onsubmit="event.preventDefault(); performSearch();">
+                    <div class="search-input-group">
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            class="search-input"
+                            placeholder="Digite sua consulta de pesquisa..."
+                            required
+                        >
+                        <span class="search-icon">🔍</span>
+                    </div>
+
+                    <div class="search-controls">
+                        <button type="submit" class="btn btn-primary" id="searchBtn">
+                            🚀 Buscar Artigos
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearSearch()">
+                            🗑️ Limpar
+                        </button>
+                    </div>
+                </form>
+
+                <div class="search-info">
+                    <h3>📋 Parâmetros da Pesquisa</h3>
+                    <p><strong>Campos de busca:</strong> Título e Abstract</p>
+                    <p><strong>Período:</strong> 2011 - 2025</p>
+                    <p><strong>Fonte:</strong> Google Scholar</p>
+                    <p><strong>Query atual:</strong> <span class="current-query" id="currentQuery">Nenhuma pesquisa realizada</span></p>
+                </div>
+
+                <div class="loading" id="loadingDiv">
+                    <div class="spinner"></div>
+                    <h3>Buscando artigos...</h3>
+                    <p>Isso pode levar alguns segundos</p>
+                </div>
+
+                <div class="error-message" id="errorMessage"></div>
+            </div>
+        </section>
+
+        <section class="results-section" id="resultsSection">
+            <div class="results-header">
+                <div class="results-count" id="resultsCount">
+                    0 artigos encontrados
+                </div>
+                <div class="results-actions">
+                    <button class="btn btn-export" onclick="exportResults()">
+                        📊 Exportar CSV
+                    </button>
+                </div>
+            </div>
+            <div class="articles-grid" id="articlesGrid"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Scholar Search - Ferramenta de Pesquisa Acadêmica</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentArticles = [];
+
+        // Base de dados simulada para demonstração
+        const mockDatabase = [
+            {
+                title: "Machine Learning Applications in Software Engineering: A Comprehensive Survey",
+                authors: ["Smith, J.", "Johnson, M.", "Brown, A."],
+                year: 2023,
+                venue: "IEEE Transactions on Software Engineering",
+                abstract: "This comprehensive survey examines the application of machine learning techniques in various aspects of software engineering, including automated testing, bug prediction, code analysis, and software maintenance. We analyze over 300 research papers published between 2015-2023 to identify current trends, challenges, and future research directions in this rapidly evolving field.",
+                url: "https://scholar.google.com/paper1",
+                pdfUrl: "https://example.com/papers/ml-software-engineering.pdf",
+                citationCount: 234,
+                keywords: ["machine learning", "software engineering", "automated testing", "bug prediction"]
+            },
+            {
+                title: "Qualitative Analysis of Developer Productivity in Remote Software Teams",
+                authors: ["Garcia, P.", "Martinez, C.", "Rodriguez, E."],
+                year: 2022,
+                venue: "Journal of Systems and Software",
+                abstract: "Through qualitative research methods including semi-structured interviews and ethnographic observations, this study investigates factors affecting developer productivity in remote software development teams. Our analysis reveals key challenges and success factors in distributed software development environments, providing insights for organizations transitioning to remote work models.",
+                url: "https://scholar.google.com/paper2",
+                pdfUrl: "https://example.com/papers/remote-productivity.pdf",
+                citationCount: 187,
+                keywords: ["qualitative analysis", "remote work", "developer productivity", "software teams"]
+            },
+            {
+                title: "Blockchain Technology Integration in Enterprise Software Systems",
+                authors: ["Lee, S.", "Kim, H.", "Park, J."],
+                year: 2024,
+                venue: "ACM Computing Surveys",
+                abstract: "This survey presents a systematic analysis of blockchain technology integration in enterprise software systems. We examine implementation patterns, security considerations, performance implications, and integration challenges. The study covers 150+ enterprise blockchain implementations across various industries, providing practical insights for software architects and system designers.",
+                url: "https://scholar.google.com/paper3",
+                pdfUrl: "https://example.com/papers/blockchain-enterprise.pdf",
+                citationCount: 142,
+                keywords: ["blockchain", "enterprise systems", "software architecture", "integration patterns"]
+            },
+            {
+                title: "AI-Driven Code Review: Automated Detection of Software Vulnerabilities",
+                authors: ["Thompson, D.", "White, N.", "Clark, S."],
+                year: 2023,
+                venue: "Computer Security Journal",
+                abstract: "This paper presents an AI-driven approach for automated code review focusing on security vulnerability detection. Using deep learning models trained on large-scale open-source repositories, we achieve 94% accuracy in identifying common security flaws including SQL injection, XSS, and buffer overflows. The system has been deployed in production environments with significant improvements in code quality metrics.",
+                url: "https://scholar.google.com/paper4",
+                pdfUrl: "https://example.com/papers/ai-code-review.pdf",
+                citationCount: 298,
+                keywords: ["artificial intelligence", "code review", "security vulnerabilities", "deep learning"]
+            },
+            {
+                title: "Microservices Architecture Patterns: A Systematic Literature Review",
+                authors: ["Anderson, M.", "Jackson, P.", "Harris, K."],
+                year: 2021,
+                venue: "Software Architecture Conference",
+                abstract: "This systematic literature review analyzes microservices architecture patterns and their implementation strategies. We examine 200+ research papers and industry reports to identify common design patterns, deployment strategies, and operational challenges. The study provides a comprehensive taxonomy of microservices patterns and guidelines for their effective implementation.",
+                url: "https://scholar.google.com/paper5",
+                pdfUrl: "https://example.com/papers/microservices-patterns.pdf",
+                citationCount: 156,
+                keywords: ["microservices", "architecture patterns", "systematic review", "distributed systems"]
+            },
+            {
+                title: "DevOps Implementation in Large-Scale Software Projects: Challenges and Solutions",
+                authors: ["Miller, R.", "Jones, A.", "Williams, T."],
+                year: 2022,
+                venue: "IEEE Software",
+                abstract: "Based on a multi-case study of 12 large-scale software projects, this research identifies key challenges and effective solutions in DevOps implementation. We analyze transformation processes, tool selection criteria, cultural changes, and performance metrics. The study provides practical recommendations for organizations planning DevOps adoption at enterprise scale.",
+                url: "https://scholar.google.com/paper6",
+                pdfUrl: "https://example.com/papers/devops-large-scale.pdf",
+                citationCount: 203,
+                keywords: ["devops", "large-scale projects", "software processes", "case study"]
+            },
+            {
+                title: "Quantum Computing Applications in Cryptography and Software Security",
+                authors: ["Young, C.", "Green, B.", "Adams, L."],
+                year: 2024,
+                venue: "Nature Computing",
+                abstract: "This review examines the implications of quantum computing for software security and cryptographic systems. We analyze quantum algorithms' impact on current encryption methods and explore post-quantum cryptography solutions. The paper discusses practical considerations for software developers preparing for the quantum computing era and provides recommendations for quantum-resistant software design.",
+                url: "https://scholar.google.com/paper7",
+                pdfUrl: "https://example.com/papers/quantum-cryptography.pdf",
+                citationCount: 89,
+                keywords: ["quantum computing", "cryptography", "software security", "post-quantum"]
+            },
+            {
+                title: "Agile Software Development in Distributed Teams: A Global Perspective",
+                authors: ["Wilson, K.", "Taylor, R.", "Davis, L."],
+                year: 2023,
+                venue: "International Software Engineering Conference",
+                abstract: "This global study examines agile software development practices in distributed teams across 25 countries. Through surveys and interviews with 500+ software professionals, we identify cultural factors, communication patterns, and collaboration tools that influence agile success in distributed environments. The research provides culturally-aware guidelines for global agile implementation.",
+                url: "https://scholar.google.com/paper8",
+                pdfUrl: "https://example.com/papers/agile-distributed.pdf",
+                citationCount: 167,
+                keywords: ["agile development", "distributed teams", "global software development", "cultural factors"]
+            }
+        ];
+
+        async function performSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+            const loadingDiv = document.getElementById('loadingDiv');
+            const errorMessage = document.getElementById('errorMessage');
+            const resultsSection = document.getElementById('resultsSection');
+            const currentQuerySpan = document.getElementById('currentQuery');
+
+            const query = searchInput.value.trim();
+
+            if (!query) {
+                showError('Por favor, digite uma consulta de pesquisa.');
+                return;
+            }
+
+            // Update UI
+            searchBtn.disabled = true;
+            loadingDiv.style.display = 'block';
+            errorMessage.style.display = 'none';
+            resultsSection.style.display = 'none';
+            currentQuerySpan.textContent = query;
+
+            try {
+                // Simulate API delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Filter articles based on search query
+                const filteredArticles = filterArticles(query);
+                currentArticles = filteredArticles;
+
+                displayResults(filteredArticles);
+
+            } catch (error) {
+                showError('Erro ao buscar artigos: ' + error.message);
+            } finally {
+                searchBtn.disabled = false;
+                loadingDiv.style.display = 'none';
+                resultsSection.style.display = 'block';
+            }
+        }
+
+        function filterArticles(query) {
+            const queryLower = query.toLowerCase();
+            const queryTerms = queryLower.split(/[\s,+\-]+/).filter(term => term.length > 2);
+
+            return mockDatabase.filter(article => {
+                // Check year range
+                if (article.year < 2011 || article.year > 2025) {
+                    return false;
+                }
+
+                // Check if query terms appear in title or abstract
+                const titleLower = article.title.toLowerCase();
+                const abstractLower = article.abstract.toLowerCase();
+                const keywordsLower = article.keywords.join(' ').toLowerCase();
+
+                return queryTerms.some(term => 
+                    titleLower.includes(term) || 
+                    abstractLower.includes(term) || 
+                    keywordsLower.includes(term)
+                );
+            });
+        }
+
+        function displayResults(articles) {
+            const articlesGrid = document.getElementById('articlesGrid');
+            const resultsCount = document.getElementById('resultsCount');
+
+            resultsCount.textContent = `${articles.length} artigos encontrados`;
+
+            if (articles.length === 0) {
+                articlesGrid.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">📚</div>
+                        <h3>Nenhum artigo encontrado</h3>
+                        <p>Tente usar termos diferentes ou mais gerais na sua pesquisa.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            articlesGrid.innerHTML = articles.map(article => `
+                <article class="article-card">
+                    <h3 class="article-title">
+                        <a href="${article.url}" target="_blank">${article.title}</a>
+                    </h3>
+                    
+                    <div class="article-meta">
+                        <div class="meta-item">
+                            <span>👥</span>
+                            <span class="article-authors">${article.authors.join(', ')}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span>📖</span>
+                            <span class="article-venue">${article.venue}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="article-year">${article.year}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="citation-badge">${article.citationCount} citações</span>
+                        </div>
+                    </div>
+                    
+                    <div class="article-abstract">
+                        ${article.abstract}
+                    </div>
+                    
+                    <div class="article-actions">
+                        <button class="btn btn-download" onclick="downloadArticle('${article.pdfUrl}', '${escapeHtml(article.title)}')">
+                            📥 Download PDF
+                        </button>
+                        <button class="btn btn-view" onclick="viewArticle('${article.url}')">
+                            👁️ Ver Online
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function downloadArticle(pdfUrl, title) {
+            // In a real implementation, this would download the PDF
+            const fileName = sanitizeFileName(title) + '.pdf';
+            
+            alert(`Download iniciado: ${fileName}\n\nEm uma implementação real, o PDF seria baixado automaticamente.`);
+            
+            // Uncomment for real implementation:
+            /*
+            const link = document.createElement('a');
+            link.href = pdfUrl;
+            link.download = fileName;
+            link.target = '_blank';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            */
+        }
+
+        function viewArticle(url) {
+            window.open(url, '_blank');
+        }
+
+        function exportResults() {
+            if (currentArticles.length === 0) {
+                alert('Nenhum resultado para exportar.');
+                return;
+            }
+
+            const csvHeaders = ['Título', 'Autores', 'Ano', 'Venue', 'Citações', 'URL', 'PDF URL'];
+            const csvRows = currentArticles.map(article => [
+                `"${article.title.replace(/"/g, '""')}"`,
+                `"${article.authors.join('; ')}"`,
+                article.year,
+                `"${article.venue.replace(/"/g, '""')}"`,
+                article.citationCount,
+                `"${article.url}"`,
+                `"${article.pdfUrl}"`
+            ]);
+
+            const csvContent = [
+                csvHeaders.join(','),
+                ...csvRows.map(row => row.join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', `scholar_search_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('currentQuery').textContent = 'Nenhuma pesquisa realizada';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+            currentArticles = [];
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function sanitizeFileName(fileName) {
+            return fileName.replace(/[<>:"/\\|?*]/g, '_').substring(0, 100);
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
